@@ -12,7 +12,7 @@
 
 Name:           numpy
 Version:        1.14.2
-Release:        9%{?dist}
+Release:        10%{?dist}
 Epoch:          1
 Summary:        A fast multidimensional array facility for Python
 
@@ -329,6 +329,10 @@ popd &> /dev/null
 
 
 %changelog
+* Wed Apr 03 2019 Tomas Orsava <torsava@redhat.com> - 1.14.2-10
+- Bumping due to problems with modular RPM upgrade path (#1695587)
+- Related: rhbz#1693974
+
 * Tue Oct 09 2018 Lumír Balhar <lbalhar@redhat.com> - 1:1.14.2-9
 - Remove unversioned provides
 - Resolves: rhbz#1628242
