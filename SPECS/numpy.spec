@@ -12,7 +12,7 @@
 
 Name:           numpy
 Version:        1.14.2
-Release:        10%{?dist}
+Release:        13%{?dist}
 Epoch:          1
 Summary:        A fast multidimensional array facility for Python
 
@@ -21,7 +21,9 @@ Group:          Development/Languages
 License:        BSD and Python
 URL:            http://www.numpy.org/
 Source0:        https://github.com/%{name}/%{name}/releases/download/v%{version}/%{name}-%{version}.tar.gz
-Source1:	https://docs.scipy.org/doc/numpy/numpy-html-1.13.0.zip
+Source1:        https://docs.scipy.org/doc/numpy/numpy-html-1.13.0.zip
+Patch0:         numpy-1.14.2-float128.patch
+Patch1:         numpy-1.14.2-CVE-2019-6446.patch
 
 BuildRequires:  python2-devel lapack-devel python2-setuptools gcc-gfortran python2-nose
 BuildRequires:  /usr/bin/sed
@@ -133,6 +135,8 @@ This package provides the complete documentation for NumPy.
 %prep
 %setup -q -n %{name}-%{version}%{?relc}
 #%setup -q -n numpy-cc2b04
+%patch0 -p1
+%patch1 -p1
 
 # workaround for rhbz#849713
 # http://mail.scipy.org/pipermail/numpy-discussion/2012-July/063530.html
@@ -162,6 +166,7 @@ cp -a . %{py3dir}
 %endif
 
 %build
+%set_build_flags
 %if %{with python3}
 pushd %{py3dir}
 %ifarch %{openblas_arches}
@@ -329,9 +334,21 @@ popd &> /dev/null
 
 
 %changelog
-* Wed Apr 03 2019 Tomas Orsava <torsava@redhat.com> - 1.14.2-10
-- Bumping due to problems with modular RPM upgrade path (#1695587)
-- Related: rhbz#1693974
+* Wed Jun 05 2019 Nikola Forró <nforro@redhat.com> - 1:1.14.2-13
+- Fix CVE-2019-6446
+- Resolves: rhbz#1668829
+
+* Thu May 30 2019 Charalampos Stratakis <cstratak@redhat.com> - 1.14.2-12
+- Set proper build flags for https://fedoraproject.org/wiki/Changes/Python_Extension_Flags
+- Resolves: rhbz#1715036
+
+* Thu May 30 2019 Nikola Forró <nforro@redhat.com> - 1.14.2-11
+- Fix broken float128 on all arches except x86_64
+- Resolves: rhbz#1688709
+
+* Thu Apr 25 2019 Tomas Orsava <torsava@redhat.com> - 1.14.2-10
+- Bumping due to problems with modular RPM upgrade path
+- Resolves: rhbz#1695587
 
 * Tue Oct 09 2018 Lumír Balhar <lbalhar@redhat.com> - 1:1.14.2-9
 - Remove unversioned provides
