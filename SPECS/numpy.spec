@@ -1,6 +1,6 @@
 Name:           numpy
 Version:        1.14.3
-Release:        6%{?dist}
+Release:        9%{?dist}
 Epoch:          1
 Summary:        A fast multidimensional array facility for Python
 
@@ -10,6 +10,8 @@ URL:            http://www.numpy.org/
 Source0:        https://github.com/%{name}/%{name}/releases/download/v%{version}/%{name}-%{version}.tar.gz
 Source1:        https://docs.scipy.org/doc/numpy/numpy-html-1.14.2.zip
 Patch0:         f2py-setup.patch
+Patch1:         numpy-1.14.3-float128.patch
+Patch2:         numpy-1.14.3-CVE-2019-6446.patch
 
 BuildRequires:  python3-devel python3-setuptools python3-nose python3-Cython
 BuildRequires:  lapack-devel gcc-gfortran
@@ -81,6 +83,8 @@ This package provides the complete documentation for NumPy.
 %prep
 %setup -q -n %{name}-%{version}%{?relc}
 %patch0 -p1
+%patch1 -p1
+%patch2 -p1
 
 # workaround for rhbz#849713
 # http://mail.scipy.org/pipermail/numpy-discussion/2012-July/063530.html
@@ -194,6 +198,18 @@ fi
 
 
 %changelog
+* Wed Jun 05 2019 Nikola Forró <nforro@redhat.com> - 1:1.14.3-9
+- Fix CVE-2019-6446
+  resolves: #1668466
+
+* Mon Jun 03 2019 Nikola Forró <nforro@redhat.com> - 1:1.14.3-8
+- Rebuild with fixed gating.yaml
+  related: #1687873
+
+* Wed Mar 20 2019 Nikola Forró <nforro@redhat.com> - 1:1.14.3-7
+- Fix broken float128 on all arches except x86_64
+  resolves: #1687873
+
 * Mon Oct 01 2018 Lumír Balhar <lbalhar@redhat.com> - 1:1.14.3-6
 - Add alternatives for the f2py exacutable
 - Resolves: rhbz#1633548
