@@ -12,7 +12,7 @@
 
 Name:           numpy
 Version:        1.14.2
-Release:        13%{?dist}
+Release:        16%{?dist}
 Epoch:          1
 Summary:        A fast multidimensional array facility for Python
 
@@ -241,14 +241,19 @@ popd &> /dev/null
 #install -D -p -m 0644 docs/f2py/f2py.1 %{buildroot}%{_mandir}/man1/f2py.1
 
 #symlink for includes, BZ 185079
-mkdir -p %{buildroot}%{_includedir}/numpy
+mkdir -p %{buildroot}%{_includedir}
 ln -s %{python2_sitearch}/%{name}/core/include/numpy/ %{buildroot}%{_includedir}/numpy
 
 
 
 %check
+# Having LDFLAGS set in the environment (for Flatpak builds, in particular), breaks
+# f2py Makefiles which use that variable like: 'LDFLAGS = -s -shared'
+unset LDFLAGS
 pushd doc &> /dev/null
-PYTHONPATH="%{buildroot}%{python2_sitearch}" %{__python2} -c "import pkg_resources, numpy ; numpy.test(verbose=2)" \
+PATH="%{buildroot}%{_bindir}:${PATH}" \
+PYTHONPATH="%{buildroot}%{python2_sitearch}" \
+%{__python2} -c "import pkg_resources, numpy, sys ; sys.exit(0 if numpy.test(verbose=2).wasSuccessful() else 1)" \
 %ifarch s390 s390x
 || :
 %endif
@@ -257,7 +262,9 @@ popd &> /dev/null
 
 %if %{with python3}
 pushd doc &> /dev/null
-PYTHONPATH="%{buildroot}%{python3_sitearch}" %{__python3} -c "import pkg_resources, numpy ; numpy.test(verbose=2)" \
+PATH="%{buildroot}%{_bindir}:${PATH}" \
+PYTHONPATH="%{buildroot}%{python3_sitearch}" \
+%{__python3} -c "import pkg_resources, numpy, sys ; sys.exit(0 if numpy.test(verbose=2).wasSuccessful() else 1)" \
 %ifarch s390 s390x
 || :
 %endif
@@ -334,9 +341,17 @@ popd &> /dev/null
 
 
 %changelog
-* Wed Dec 16 2020 Owen Taylor <otaylor@redhat.com> - 1:1.14.2-13
-- Create numpy symlink in %%{_includedir} not hard-coded /usr/include
-- Resolves: rhbz#1907603
+* Fri Jan 08 2021 Nikola Forró <nforro@redhat.com> - 1:1.14.2-16
+- Fix include path
+- Related: rhbz#1907601
+
+* Wed Dec 16 2020 Nikola Forró <nforro@redhat.com> - 1:1.14.2-15
+- Fix %check
+- Related: rhbz#1907601
+
+* Tue Dec 15 2020 Nikola Forró <nforro@redhat.com> - 1:1.14.2-14
+- Use macros rather than hardcoded paths
+- Resolves: rhbz#1907601
 
 * Wed Jun 05 2019 Nikola Forró <nforro@redhat.com> - 1:1.14.2-13
 - Fix CVE-2019-6446
